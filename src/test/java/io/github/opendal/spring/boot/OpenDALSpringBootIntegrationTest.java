@@ -20,9 +20,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.opendal.spring.boot.actuator.OpenDALHealthIndicator;
 import io.github.opendal.spring.boot.autoconfigure.OpenDALOperatorRegistry;
+import io.github.opendal.spring.boot.core.OpenDALTemplate;
 import io.github.opendal.spring.boot.resource.OpenDALResource;
+import java.io.ByteArrayInputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import org.apache.opendal.AsyncOperator;
 import org.apache.opendal.Operator;
 import org.junit.jupiter.api.Test;
@@ -55,6 +58,9 @@ class OpenDALSpringBootIntegrationTest {
     @Autowired
     private OpenDALHealthIndicator healthIndicator;
 
+    @Autowired
+    private OpenDALTemplate openDALTemplate;
+
     @Value("opendal://integration/welcome.txt")
     private Resource defaultResource;
 
@@ -75,11 +81,25 @@ class OpenDALSpringBootIntegrationTest {
         assertThat(new String(asyncOperator.read("integration/welcome.txt").join(), StandardCharsets.UTF_8))
                 .isEqualTo("spring-boot-e2e");
 
-        registry.getOperator("secondary").write("integration/backup.txt", "backup-content");
+        openDALTemplate
+                .forOperator("secondary")
+                .upload(
+                        "integration/backup.txt",
+                        new ByteArrayInputStream("backup-content".getBytes(StandardCharsets.UTF_8)));
         assertThat(secondaryResource.getContentAsString(StandardCharsets.UTF_8)).isEqualTo("backup-content");
+        assertThat(registry.getOperator("secondary").read("integration/backup.txt"))
+                .isEqualTo("backup-content".getBytes(StandardCharsets.UTF_8));
+
+        SampleRecord record = new SampleRecord("boot-e2e", Instant.parse("2026-12-28T00:00:00Z"));
+        OpenDALResource stored = openDALTemplate.store("integration/record.json", record);
+        assertThat(stored.getPath()).isEqualTo("integration/record.json");
+        assertThat(openDALTemplate.read("integration/record.json", SampleRecord.class))
+                .isEqualTo(record);
 
         assertThat(healthIndicator.health().getStatus()).isEqualTo(Status.UP);
     }
+
+    record SampleRecord(String name, Instant createdAt) {}
 
     @SpringBootApplication
     static class TestApplication {}

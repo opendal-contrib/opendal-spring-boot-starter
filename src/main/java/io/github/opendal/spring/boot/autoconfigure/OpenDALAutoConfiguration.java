@@ -16,6 +16,7 @@
 
 package io.github.opendal.spring.boot.autoconfigure;
 
+import io.github.opendal.spring.boot.core.OpenDALTemplate;
 import io.github.opendal.spring.boot.resource.OpenDALProtocolResolver;
 import java.util.List;
 import org.apache.opendal.AsyncExecutor;
@@ -35,7 +36,7 @@ import org.springframework.lang.Nullable;
 /**
  * Spring Boot auto-configuration for Apache OpenDAL.
  */
-@AutoConfiguration
+@AutoConfiguration(afterName = "org.springframework.boot.autoconfigure.jackson.JacksonAutoConfiguration")
 @ConditionalOnClass({Operator.class, AsyncOperator.class})
 @ConditionalOnProperty(prefix = "opendal", name = "enabled", havingValue = "true", matchIfMissing = true)
 @EnableConfigurationProperties(OpenDALProperties.class)
@@ -93,5 +94,12 @@ public class OpenDALAutoConfiguration {
     @ConditionalOnMissingBean
     public static OpenDALProtocolResolver opendalProtocolResolver() {
         return new OpenDALProtocolResolver();
+    }
+
+    @Bean
+    @ConditionalOnMissingBean
+    public OpenDALTemplate openDALTemplate(
+            @Nullable Operator defaultOperator, OpenDALOperatorRegistry opendalOperatorRegistry) {
+        return new OpenDALTemplate(defaultOperator, opendalOperatorRegistry);
     }
 }

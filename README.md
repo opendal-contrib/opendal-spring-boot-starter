@@ -14,6 +14,7 @@ Spring Boot Starter and Resource integration for [Apache OpenDAL™](https://ope
 - **Built-in Layers & Customizers**: Declaratively configure `RetryLayer`, `TimeoutLayer`, `ConcurrentLimitLayer`, `ThrottleLayer`, `LoggingLayer`, and `MimeGuessLayer`, or attach custom layers via `OpenDALOperatorCustomizer`.
 - **Multi-Backend Support**: Register multiple named storage backends under `opendal.operators.*` and access them via `OpenDALOperatorRegistry` or `opendal+<name>://...` URIs.
 - **Spring `Resource` & `ProtocolResolver`**: Inject and stream objects directly with `@Value("opendal://path/to/file") Resource`, `WritableResource`, and `ResourceLoader.getResource(...)`.
+- **`OpenDALTemplate`**: Stream raw payloads (`upload` / lazy `download` returning `OpenDALResource`), optionally store and read JSON objects via Spring Boot's `ObjectMapper`, and switch across named backends with `forOperator(name)`.
 - **Optional Actuator Health Indicator**: Automatically registers `OpenDALHealthIndicator` when `spring-boot-actuator` is on the classpath.
 - **Lightweight Dependency Footprint**: Depends only on the pure-Java `org.apache.opendal:opendal:0.51.0` artifact—does **not** bundle the ~200 MB `all` classifier JAR transitively.
 
@@ -198,6 +199,50 @@ public class ReportRepository {
         try (OutputStream out = target.getOutputStream()) {
             out.write(body.getBytes(StandardCharsets.UTF_8));
         }
+    }
+}
+```
+
+### 4. Streaming & JSON Operations with `OpenDALTemplate`
+
+`OpenDALTemplate` provides a flat synchronous helper over the default `Operator` and named backends (`forOperator(name)`). `upload(path, InputStream)` and lazy `download(path)` return `OpenDALResource` and work without Jackson; when `com.fasterxml.jackson.core:jackson-databind` and a Spring `ObjectMapper` bean are present, `store(path, Object)` and `read(path, Class<T>)` handle JSON serialization directly:
+
+```java
+import io.github.opendal.spring.boot.core.OpenDALTemplate;
+import io.github.opendal.spring.boot.resource.OpenDALResource;
+import java.io.IOException;
+import java.io.InputStream;
+import org.springframework.stereotype.Service;
+
+@Service
+public class UserProfileStore {
+
+    public record UserProfile(String id, String displayName) {}
+
+    private final OpenDALTemplate template;
+
+    public UserProfileStore(OpenDALTemplate template) {
+        this.template = template;
+    }
+
+    public OpenDALResource uploadAvatar(String id, InputStream content) {
+        return template.upload("avatars/" + id + ".png", content);
+    }
+
+    public InputStream openAvatar(String id) throws IOException {
+        return template.download("avatars/" + id + ".png").getInputStream();
+    }
+
+    public OpenDALResource saveProfile(UserProfile profile) {
+        return template.store("profiles/" + profile.id() + ".json", profile);
+    }
+
+    public UserProfile loadProfile(String id) {
+        return template.read("profiles/" + id + ".json", UserProfile.class);
+    }
+
+    public OpenDALResource archiveProfile(UserProfile profile) {
+        return template.forOperator("archive").store("profiles/" + profile.id() + ".json", profile);
     }
 }
 ```
