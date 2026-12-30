@@ -38,7 +38,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest]
         java: ["17", "21"]
     steps:
       - name: Checkout
@@ -59,3 +59,47 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: .\mvnw.cmd -B verify
+
+  build-and-test-macos:
+    name: Build & Test (macos-latest, JDK 17 & 21)
+    runs-on: macos-latest
+    steps:
+      - name: Checkout (JDK 17)
+        id: checkout_jdk17
+        uses: actions/checkout@v7
+
+      - name: Set up Temurin 17
+        id: setup_jdk17
+        if: ${{ !cancelled() && steps.checkout_jdk17.outcome == 'success' }}
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+
+      - name: Verify with JDK 17
+        id: verify_jdk17
+        if: ${{ !cancelled() && steps.setup_jdk17.outcome == 'success' }}
+        run: ./mvnw -B clean verify
+
+      - name: Checkout (JDK 21)
+        id: checkout_jdk21
+        if: ${{ !cancelled() }}
+        uses: actions/checkout@v7
+        with:
+          path: jdk21
+
+      - name: Set up Temurin 21
+        id: setup_jdk21
+        if: ${{ !cancelled() && steps.checkout_jdk21.outcome == 'success' }}
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache-jdk: true
+
+      - name: Verify with JDK 21
+        id: verify_jdk21
+        if: ${{ !cancelled() && steps.setup_jdk21.outcome == 'success' }}
+        working-directory: jdk21
+        run: ./mvnw -B clean verify
