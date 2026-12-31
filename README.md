@@ -26,7 +26,7 @@ Spring Boot Starter and Resource integration for [Apache OpenDAL™](https://ope
 
 ## Installation
 
-> **Note:** Artifacts have not been published to Maven Central yet. Until the first release is published, build and install locally with `./mvnw install`.
+> **Note:** `0.1.0` has not been published to Maven Central yet. Until it is published, build and install the current local snapshot with `./mvnw install` (version `0.1.0-SNAPSHOT`). The dependency snippets below show the planned `0.1.0` release coordinates.
 
 ### Maven
 
@@ -48,7 +48,7 @@ Add the starter **and** the OpenDAL native library for your target platform(s):
     <dependency>
         <groupId>io.github.opendal-contrib</groupId>
         <artifactId>opendal-spring-boot-starter</artifactId>
-        <version>0.1.0-SNAPSHOT</version>
+        <version>0.1.0</version>
     </dependency>
 
     <!-- Option A (Recommended for production): platform-specific native library -->
@@ -91,7 +91,7 @@ For local prototyping or fat JARs targeting multiple architectures, you may use 
 
 ```kotlin
 dependencies {
-    implementation("io.github.opendal-contrib:opendal-spring-boot-starter:0.1.0-SNAPSHOT")
+    implementation("io.github.opendal-contrib:opendal-spring-boot-starter:0.1.0")
     // Choose a platform-specific classifier (e.g. "linux-x86_64", "osx-aarch_64") or "all":
     runtimeOnly("org.apache.opendal:opendal:0.51.0:linux-x86_64")
 }
@@ -246,6 +246,8 @@ public class UserProfileStore {
     }
 }
 ```
+
+`upload(path, InputStream)` does not close the caller's input stream. If reading or writing fails, it aborts the OpenDAL output stream, but this does not guarantee rollback: with the `fs` backend, bytes already flushed before the interruption can remain at the target path as a partial file. For all-or-nothing behavior, write to a distinct temporary path and replace the target only after a successful upload on a backend that guarantees atomic replacement; on failure, clean up only the temporary object, not the target path.
 
 ## Multi-Backend Configuration
 
