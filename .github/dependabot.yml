@@ -8,6 +8,15 @@ updates:
       maven-dependencies:
         patterns:
           - "*"
+        update-types:
+          - "minor"
+          - "patch"
+    ignore:
+      # This starter supports Spring Boot 3.x; Boot 4.x moved the actuator
+      # health modules and breaks the current health integration.
+      - dependency-name: "org.springframework.boot:*"
+        update-types:
+          - "version-update:semver-major"
 
   - package-ecosystem: "github-actions"
     directory: "/"
@@ -17,3 +26,6 @@ updates:
       github-actions:
         patterns:
           - "*"
+        update-types:
+          - "minor"
+          - "patch"
