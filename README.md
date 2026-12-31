@@ -247,7 +247,7 @@ public class UserProfileStore {
 }
 ```
 
-`upload(path, InputStream)` does not close the caller's input stream. If reading or writing fails, it aborts the OpenDAL output stream, but this does not guarantee rollback: with the `fs` backend, bytes already flushed before the interruption can remain at the target path as a partial file. Use a temporary path and rename after a successful upload, or delete the target after a failed upload, when all-or-nothing behavior is required.
+`upload(path, InputStream)` does not close the caller's input stream. If reading or writing fails, it aborts the OpenDAL output stream, but this does not guarantee rollback: with the `fs` backend, bytes already flushed before the interruption can remain at the target path as a partial file. For all-or-nothing behavior, write to a distinct temporary path and replace the target only after a successful upload on a backend that guarantees atomic replacement; on failure, clean up only the temporary object, not the target path.
 
 ## Multi-Backend Configuration
 
