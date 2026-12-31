@@ -5,7 +5,7 @@
 
 Spring Boot Starter and Resource integration for [Apache OpenDAL™](https://opendal.apache.org/) (community-supported).
 
-> **Note:** This project is maintained by members of the Apache OpenDAL™ community as a community-supported integration under `opendal-contrib`. It is developed and released independently outside the Apache Software Foundation (ASF) release process. Apache OpenDAL, OpenDAL, and Apache are trademarks of the Apache Software Foundation.
+> **Note:** This project is an independent community project developed, released, and maintained by the `opendal-contrib` community outside the Apache Software Foundation (ASF). It is not an Apache Software Foundation release, and it does not include source code from Apache OpenDAL; it integrates with Apache OpenDAL as an external dependency. The Apache OpenDAL PMC does not maintain, audit, endorse, provide user support, or handle security/CVE reports for this project. Apache, Apache OpenDAL, and OpenDAL are trademarks or registered trademarks of The Apache Software Foundation.
 
 ## Features
 
@@ -20,9 +20,9 @@ Spring Boot Starter and Resource integration for [Apache OpenDAL™](https://ope
 
 ## Requirements
 
-- **Java 17+**
+- **Java 17+** (CI verifies JDK 17 and 21)
 - **Spring Boot 3.x** (built and tested against Spring Boot `3.5.16`)
-- **Apache OpenDAL Java Binding `0.51.0`**
+- **Apache OpenDAL Java Binding `0.51.0`** (the `org.apache.opendal:opendal` artifact published on Maven Central; add the matching native classifier at runtime)
 
 ## Installation
 
@@ -390,4 +390,4 @@ When `org.springframework.boot:spring-boot-starter-actuator` is on the classpath
 
 ## License
 
-Licensed under the [Apache License, Version 2.0](LICENSE).
+Licensed under the [Apache License, Version 2.0](LICENSE). See [NOTICE](NOTICE) for attribution and independent community maintenance information.
