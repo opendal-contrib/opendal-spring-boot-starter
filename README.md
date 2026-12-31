@@ -22,7 +22,7 @@ Spring Boot Starter and Resource integration for [Apache OpenDAL™](https://ope
 
 - **Java 17+** (CI verifies JDK 17 and 21)
 - **Spring Boot 3.x** (built and tested against Spring Boot `3.5.16`)
-- **Apache OpenDAL Java Binding `0.51.0`** (the `org.apache.opendal:opendal` artifact published on Maven Central; add the matching native classifier at runtime)
+- **Apache OpenDAL Java Binding [`0.51.0`](https://central.sonatype.com/artifact/org.apache.opendal/opendal/0.51.0)** ([API docs](https://opendal.apache.org/docs/java/); the `org.apache.opendal:opendal` artifact published on Maven Central; add the matching native classifier at runtime)
 
 ## Installation
 
